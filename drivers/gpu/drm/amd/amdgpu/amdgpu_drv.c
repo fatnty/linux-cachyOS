@@ -166,7 +166,7 @@ char amdgpu_lockup_timeout[AMDGPU_MAX_TIMEOUT_PARAM_LENGTH];
 int amdgpu_dpm = -1;
 int amdgpu_fw_load_type = -1;
 int amdgpu_aspm = -1;
-int amdgpu_runtime_pm = -1;
+int amdgpu_runtime_pm = 0;
 uint amdgpu_ip_block_mask = 0xffffffff;
 int amdgpu_bapm = -1;
 int amdgpu_deep_color;
@@ -202,7 +202,7 @@ uint amdgpu_svm_default_granularity = 9;
  * OverDrive(bit 14) disabled by default
  * GFX DCS(bit 19) disabled by default
  */
-uint amdgpu_pp_feature_mask = 0xfff7bfff;
+uint amdgpu_pp_feature_mask = 0xffffffff;
 uint amdgpu_force_long_training;
 int amdgpu_lbpw = -1;
 int amdgpu_compute_multipipe = -1;

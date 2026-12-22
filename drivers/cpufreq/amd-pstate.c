@@ -58,7 +58,7 @@
 #define AMD_PSTATE_FAST_CPPC_TRANSITION_DELAY 600
 
 #define AMD_CPPC_EPP_LEGACY_PERFORMANCE			0x00
-#define AMD_CPPC_EPP_LEGACY_BALANCE_PERFORMANCE		0x80
+#define AMD_CPPC_EPP_LEGACY_BALANCE_PERFORMANCE		0x30
 #define AMD_CPPC_EPP_LEGACY_BALANCE_POWERSAVE		0xBF
 #define AMD_CPPC_EPP_LEGACY_POWERSAVE			0xFF
 
@@ -690,6 +690,18 @@ static void amd_pstate_update(struct cpufreq_policy *policy, u8 min_perf,
 	/* limit the max perf when core performance boost feature is disabled */
 	if (!cpudata->boost_supported)
 		max_perf = min_t(u8, perf.nominal_perf, max_perf);
+
+	/*otimizacao personalizada (RYZEN 5 4600G + VEGA 7)*/
+	if (policy->policy != CPUFREQ_POLICY_POWERSAVE) {
+		/* 1. piso minimo: metade do clock base (nominal_perf) para manter o Infinity Fabric rapido */
+		u8 floor = perf.nominal_perf >> 1;
+		if (min_perf < floor)
+			min_perf = floor;
+
+		/* 2. boost antecipado (+25%): evita overflow de u8 usando u16 na conta */
+		u16 boosted = (u16)des_perf + ((u16)des_perf >> 2);
+		des_perf = (boosted > max_perf) ? max_perf : (u8)boosted;
+	}
 
 	des_perf = clamp_t(u8, des_perf, min_perf, max_perf);
 
